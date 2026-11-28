@@ -1,40 +1,49 @@
-(async function () {
-    const form = document.querySelector("#form-contato");
-    if (form) {
-        form.addEventListener("submit", async function (e) {
-            e.preventDefault();
-            console.log("Enviando formulário...");
+// Formulário de contato: todo envio vai para o Tally (BEaMRA) e o Tally entrega no CRM do ERP.
+// Não existe mais Google Apps Script aqui.
+(function () {
+    var TALLY_ID = "BEaMRA";
+    var iframe = document.getElementById("tally-contato");
+    if (!iframe) return;
 
-            const dados = {
-                nome: form.nome.value,
-                email: form.email.value,
-                whatsapp: form.whatsapp.value,
-                mensagem: form.mensagem.value
-            };
+    // O Tally repassa sozinho as UTMs/gclid da página para os campos ocultos do formulário
+    var qs = window.location.search.replace(/^\?/, "");
+    var embed = "https://tally.so/embed/" + TALLY_ID + "?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1";
+    iframe.setAttribute("data-tally-src", embed);
 
-            try {
-                // Adicione '/dev' após 'exec' se estiver testando em desenvolvimento
-                const url = "https://script.google.com/macros/s/AKfycbzYGSaz5Pp5pD3gr3k-OEUTtPxhlQN3HwuCPpATIE5lg6ZfyuRJ2sLjZM-hSRA9h5M/exec";
+    var link = document.getElementById("tally-contato-link");
+    if (link) link.href = "https://tally.so/r/" + TALLY_ID + (qs ? "?" + qs : "");
 
-                const response = await fetch(url, {
-                    method: "POST",
-                    body: JSON.stringify(dados),
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    // Importante para Google Apps Script
-                    mode: 'no-cors'
-                });
-
-                // Mesmo com mode: 'no-cors', você não terá acesso à resposta
-                // Mas a requisição será enviada
-                console.log("Requisição enviada"); if (typeof window.gtag === "function") { window.gtag("event", "generate_lead", { send_to: "G-2SYWRJ78N6", form_id: "lojista_contact", form_name: "Contato para lojistas", page_path: window.location.pathname }); window.gtag("event", "conversion", { send_to: "AW-17697272500/ZMjECLiboLIdELTl2_ZB" }); }
-                alert("Formulário enviado com sucesso!");
-                form.reset();
-            } catch (err) {
-                console.error("Erro ao enviar:", err);
-                alert("Ocorreu um erro. Tente novamente.");
-            }
-        });
+    function carregar() {
+        if (window.Tally) { window.Tally.loadEmbeds(); return; }
+        iframe.src = embed + (qs ? "&" + qs : "");
     }
+    if (window.Tally) {
+        carregar();
+    } else {
+        var existente = document.querySelector('script[src="https://tally.so/widgets/embed.js"]');
+        if (existente) {
+            existente.addEventListener("load", carregar);
+            existente.addEventListener("error", carregar);
+        } else {
+            var ts = document.createElement("script");
+            ts.src = "https://tally.so/widgets/embed.js";
+            ts.onload = carregar;
+            ts.onerror = carregar;
+            document.body.appendChild(ts);
+        }
+    }
+
+    // Conversões (GA4 + Google Ads) quando o lojista envia o formulário
+    var convertido = false;
+    window.addEventListener("message", function (e) {
+        if (typeof e.origin !== "string" || e.origin.indexOf("tally.so") === -1) return;
+        var data = e.data;
+        if (typeof data === "string") { try { data = JSON.parse(data); } catch (err) { return; } }
+        if (!data || data.event !== "Tally.FormSubmitted" || convertido) return;
+        convertido = true;
+        if (typeof window.gtag === "function") {
+            window.gtag("event", "generate_lead", { send_to: "G-2SYWRJ78N6", form_id: "lojista_contact", form_name: "Contato para lojistas", page_path: window.location.pathname });
+            window.gtag("event", "conversion", { send_to: "AW-17697272500/ZMjECLiboLIdELTl2_ZB" });
+        }
+    });
 })();
