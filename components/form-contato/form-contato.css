@@ -309,3 +309,17 @@
         width: 100%;
     }
 }
+
+/* Formulário Tally embutido */
+.tally-box iframe {
+    width: 100%;
+    border: 0;
+    min-height: 480px;
+}
+
+.tally-fallback {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    text-align: center;
+}
