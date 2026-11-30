@@ -1405,6 +1405,7 @@
                 updateRequestChannel();
                 activeSubmissionId = "";
                 requestSuccessShown = true;
+                if (typeof window.covilTrackLeadConversion === "function") window.covilTrackLeadConversion("lojista_orcamento", "Pedido de contato do orcamento");
                 requestSuccess.focus({ preventScroll: true });
             } catch (error) {
                 requestStatus.className = "orcamento-pedido-status orcamento-pedido-status--erro";
