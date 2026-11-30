@@ -41,9 +41,8 @@
         if (typeof data === "string") { try { data = JSON.parse(data); } catch (err) { return; } }
         if (!data || data.event !== "Tally.FormSubmitted" || convertido) return;
         convertido = true;
-        if (typeof window.gtag === "function") {
-            window.gtag("event", "generate_lead", { send_to: "G-2SYWRJ78N6", form_id: "lojista_contact", form_name: "Contato para lojistas", page_path: window.location.pathname });
-            window.gtag("event", "conversion", { send_to: "AW-17697272500/ZMjECLiboLIdELTl2_ZB" });
+        if (typeof window.covilTrackLeadConversion === "function") {
+            window.covilTrackLeadConversion("lojista_contact", "Contato para lojistas");
         }
     });
 })();
